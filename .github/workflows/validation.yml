@@ -1,0 +1,45 @@
+name: Mandatory Code Validation
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  merge-gate:
+    name: Rust Merge Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt
+          rustup default stable
+
+      - name: Verify formatting
+        run: rustfmt --check sample.rs tests.rs
+
+      - name: Compile code
+        run: rustc --crate-type lib -D warnings sample.rs -o /tmp/libsample.rlib
+
+      - name: Compile regression tests
+        run: rustc --test -D warnings tests.rs -o /tmp/merge-gate-tests
+
+      - name: Execute regression tests
+        run: /tmp/merge-gate-tests --test-threads=1
