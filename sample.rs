@@ -1,5 +1,5 @@
 pub fn divide(a: i32, b: i32) -> Option<i32> {
-    Some(a / b)
+    a.checked_div(b)
 }
 
 pub fn first_item(items: &[i32]) -> Option<i32> {
