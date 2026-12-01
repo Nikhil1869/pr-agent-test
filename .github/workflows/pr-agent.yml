@@ -9,6 +9,10 @@ permissions:
   pull-requests: write
   issues: write
 
+concurrency:
+  group: pr-agent-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   ai-review:
     if: ${{ github.event.sender.type != 'Bot' && !github.event.pull_request.draft }}
@@ -21,11 +25,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          config.model: "gemini/gemini-3.8-flash"
-          config.fallback_models: "[]"
+          config.model: "gemini/gemini-3.5-flash-lite"
+          config.fallback_models: '["gemini/gemini-3.1-flash-lite"]'
           config.max_model_tokens: "32000"
+          config.num_retries: "2"
           config.enable_auto_approval: "false"
           github_action_config.auto_review: "true"
           github_action_config.auto_describe: "false"
           github_action_config.auto_improve: "false"
+          github_action_config.fail_on_command_errors: "true"
           github_action_config.pr_actions: '["opened", "reopened", "synchronize", "ready_for_review"]'
