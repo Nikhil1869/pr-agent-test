@@ -1,93 +1,31 @@
-PS D:\Desktop\pr-agent-test> code .github\workflows\pr-agent.yml
-PS D:\Desktop\pr-agent-test> name: PR-Agent AI Review
->> 
->> on:
->>   pull_request_target:
->>     types:
->>       - opened
->>       - reopened
->>       - synchronize
->>       - ready_for_review
->> 
->> permissions:
->>   contents: read
->>   pull-requests: write
->>   issues: write
->> 
->> concurrency:
->>   group: pr-agent-${{ github.event.pull_request.number }}
->>   cancel-in-progress: true
->> 
->> jobs:
->>   ai-review:
->>     if: >-
->>       github.event.sender.type != 'Bot' &&
->>       !github.event.pull_request.draft
->> 
->>     runs-on: ubuntu-latest
->>     timeout-minutes: 10
->> 
->>     steps:
->>       - name: Run PR-Agent
->>         uses: docker://pragent/pr-agent:0.51.0-github_action
->> 
->>         env:
->>           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
->>           GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
->> 
->>           config.model: "gemini/gemini-3.8-flash"
->>           config.fallback_models: '[]'
->>           config.max_model_tokens: "32000"
->>           config.enable_auto_approval: "false"
->> 
->>           github_action_config.auto_review: "true"
->>           github_action_config.auto_describe: "false"
->>           github_action_config.auto_improve: "false"
->>           github_action_config.fail_on_command_errors: "true"
->> 
->>           github_action_config.pr_actions: '["opened", "reopened", "synchronize", "ready_for_review"]'
-At line:6 char:8
-+       - opened
-+        ~
-Missing expression after unary operator '-'.
-At line:6 char:9
-+       - opened
-+         ~~~~~~
-Unexpected token 'opened' in expression or statement.
-At line:7 char:8
-+       - reopened
-+        ~
-Missing expression after unary operator '-'.
-At line:7 char:9
-+       - reopened
-+         ~~~~~~~~
-Unexpected token 'reopened' in expression or statement.
-At line:8 char:8
-+       - synchronize
-+        ~
-Missing expression after unary operator '-'.
-At line:8 char:9
-+       - synchronize
-+         ~~~~~~~~~~~
-Unexpected token 'synchronize' in expression or statement.
-At line:9 char:8
-+       - ready_for_review
-+        ~
-Missing expression after unary operator '-'.
-At line:9 char:9
-+       - ready_for_review
-+         ~~~~~~~~~~~~~~~~
-Unexpected token 'ready_for_review' in expression or statement.
-At line:17 char:22
-+   group: pr-agent-${{ github.event.pull_request.number }}
-+                      ~
-Use `{ instead of { in variable names.
-At line:17 char:57
-+   group: pr-agent-${{ github.event.pull_request.number }}
-+                                                         ~
-Unexpected token '}' in expression or statement.
-Not all parse errors were reported.  Correct the reported errors and try again.
-    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
-    + FullyQualifiedErrorId : MissingExpressionAfterOperator
- 
-PS D:\Desktop\pr-agent-test> 
+name: PR-Agent AI Review
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  ai-review:
+    if: ${{ github.event.sender.type != 'Bot' && !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Run PR-Agent
+        uses: docker://pragent/pr-agent:0.51.0-github_action
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          config.model: "gemini/gemini-3.8-flash"
+          config.fallback_models: "[]"
+          config.max_model_tokens: "32000"
+          config.enable_auto_approval: "false"
+          github_action_config.auto_review: "true"
+          github_action_config.auto_describe: "false"
+          github_action_config.auto_improve: "false"
+          github_action_config.pr_actions: '["opened", "reopened", "synchronize", "ready_for_review"]'
