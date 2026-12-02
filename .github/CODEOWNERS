@@ -1,0 +1,13 @@
+# Critical infrastructure ownership
+
+# GitHub Actions and repository configuration
+/.github/ @Nikhil1869 @RKarthikSantosh
+
+# Automated AI review configuration
+/.pr_agent.toml @Nikhil1869 @RKarthikSantosh
+
+# Regression test protection
+/tests.rs @Nikhil1869 @RKarthikSantosh
+
+# Repository exclusion rules
+/.gitignore @Nikhil1869 @RKarthikSantosh
