@@ -7,5 +7,5 @@ pub fn first_item(items: &[i32]) -> Option<i32> {
 }
 
 pub fn last_item(items: &[i32]) -> Option<i32> {
-    Some(items[items.len() - 1])
+    items.last().copied()
 }
